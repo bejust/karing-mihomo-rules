@@ -57,6 +57,17 @@ proxy-groups:
     interval: 300
     tolerance: 50
     include-all-proxies: true
+  - name: 🚫 阻断UDP443
+    type: select
+    proxies: [REJECT, 🚀 节点选择]
+  - name: 📹 YouTube
+    type: select
+    proxies: [🚀 节点选择, ♻️ 自动选择, DIRECT]
+    include-all-proxies: true
+  - name: 📢 谷歌服务
+    type: select
+    proxies: [🚀 节点选择, ♻️ 自动选择, DIRECT]
+    include-all-proxies: true
   - name: 🤖 AI服务
     type: select
     proxies: [🚀 节点选择, ♻️ 自动选择, DIRECT]
@@ -128,6 +139,13 @@ rule-providers:
     interval: 86400
     path: ./ruleset/anthropic.mrs
     url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.mrs"
+  google:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./ruleset/google.mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs"
   youtube:
     type: http
     behavior: domain
@@ -256,16 +274,42 @@ rule-providers:
     url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"
 
 rules:
-  # 局域网 / 私有
+  # 绕过局域网域名
   - RULE-SET,private-domain,🎯 全球直连
+  # 绕过局域网IP
+  - RULE-SET,private-ip,🎯 全球直连,no-resolve
+  - IP-CIDR,127.0.0.0/8,🎯 全球直连,no-resolve
+  - IP-CIDR,10.0.0.0/8,🎯 全球直连,no-resolve
+  - IP-CIDR,172.16.0.0/12,🎯 全球直连,no-resolve
+  - IP-CIDR,192.168.0.0/16,🎯 全球直连,no-resolve
+  - IP-CIDR6,::1/128,🎯 全球直连,no-resolve
+  - IP-CIDR6,fc00::/7,🎯 全球直连,no-resolve
+  - IP-CIDR6,fe80::/10,🎯 全球直连,no-resolve
+  # 绕过中国公共DNS域名
+  - DOMAIN,dns.alidns.com,🎯 全球直连
+  - DOMAIN,doh.pub,🎯 全球直连
+  - DOMAIN,doh.360.cn,🎯 全球直连
+  - DOMAIN,dns.360.cn,🎯 全球直连
+  - DOMAIN,dns.baidu.com,🎯 全球直连
+  # 绕过中国公共DNS IP (阿里/腾讯/114/百度/360)
+  - IP-CIDR,223.5.5.5/32,🎯 全球直连,no-resolve
+  - IP-CIDR,223.6.6.6/32,🎯 全球直连,no-resolve
+  - IP-CIDR,119.29.29.29/32,🎯 全球直连,no-resolve
+  - IP-CIDR,114.114.114.114/32,🎯 全球直连,no-resolve
+  - IP-CIDR,180.76.76.76/32,🎯 全球直连,no-resolve
+  - IP-CIDR,101.226.4.6/32,🎯 全球直连,no-resolve
+  # 阻断 UDP443 (QUIC 迫使回退 TCP; 分组里可切到节点选择放行)
+  - AND,((NETWORK,UDP),(DST-PORT,443)),🚫 阻断UDP443
   # 广告拦截
   - RULE-SET,ads,🛑 广告拦截
+  # YouTube / 代理Google
+  - RULE-SET,youtube,📹 YouTube
+  - RULE-SET,google,📢 谷歌服务
   # AI 服务
   - RULE-SET,ai,🤖 AI服务
   - RULE-SET,openai,🤖 AI服务
   - RULE-SET,anthropic,🤖 AI服务
   # 流媒体
-  - RULE-SET,youtube,📺 流媒体
   - RULE-SET,netflix,📺 流媒体
   - RULE-SET,spotify,📺 流媒体
   - RULE-SET,twitch,📺 流媒体
@@ -287,7 +331,6 @@ rules:
   # 海外域名代理
   - RULE-SET,geolocation-not-cn,🚀 节点选择
   # IP 直连
-  - RULE-SET,private-ip,🎯 全球直连,no-resolve
   - RULE-SET,cn-ip,🎯 全球直连
   # 国外 IP 代理 (非 CN 的 IP 全部走节点选择)
   - GEOIP,!CN,🚀 节点选择

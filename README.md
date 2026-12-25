@@ -4,8 +4,9 @@
 
 ## 分组顺序 (自上而下, 第一条命中)
 
-1. 🎯 全球直连 — 局域网/私有地址
-2. 🛑 广告拦截 — BanAD / category-ads-all
+1. 🎯 全球直连 — 绕过局域网域名/局域网IP、绕过中国公共DNS域名/IP (阿里/腾讯/114/百度/360)
+2. 🚫 阻断UDP443 — QUIC 迫使回退 TCP, 分组里可切到节点选择放行
+3. 🛑 广告拦截 — BanAD / category-ads-all
 3. 🤖 AI服务 — OpenAI / Claude / Gemini 等
 4. 📺 流媒体 — YouTube / Netflix / Spotify / Twitch / 国外媒体
 5. 💬 社交通讯 — Telegram / Twitter(X) / Facebook / Instagram / Discord / WhatsApp
