@@ -304,7 +304,6 @@ rules:
   - RULE-SET,ads,🛑 广告拦截
   # YouTube / 代理Google
   - RULE-SET,youtube,📹 YouTube
-  - RULE-SET,google,📢 谷歌服务
   # AI 服务
   - RULE-SET,ai,🤖 AI服务
   - RULE-SET,openai,🤖 AI服务
@@ -325,8 +324,10 @@ rules:
   # 苹果 / 微软 (默认直连)
   - RULE-SET,apple,🍎 苹果服务
   - RULE-SET,microsoft,Ⓜ️ 微软服务
-  # 国内域名直连
+  # 代理Google (google-cn 先直连, 避免被谷歌组截走)
   - RULE-SET,google-cn,🎯 全球直连
+  - RULE-SET,google,📢 谷歌服务
+  # 国内域名直连
   - RULE-SET,cn-domain,🎯 全球直连
   # 海外域名代理
   - RULE-SET,geolocation-not-cn,🚀 节点选择
